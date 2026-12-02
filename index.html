@@ -1,0 +1,133 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>เศษส่วน ป.4</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--y:#FFC93C;--b:#4CC9F0;--p:#7B2CBF;--k:#FF8FB1;--tx:#2B2250}
+*{box-sizing:border-box}body{margin:0;font-family:Prompt,Sarabun,sans-serif;background:linear-gradient(#e8f7ff,#fff9e6) fixed;color:var(--tx);font-size:18px}
+header{position:sticky;top:0;z-index:5;background:var(--p);padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+header b{color:#fff;margin-right:auto;font-size:20px}header button{background:#ffffff33;color:#fff;padding:8px 12px}
+button{font:inherit;border:0;border-radius:14px;padding:10px 16px;min-height:44px;background:var(--y);color:var(--tx);font-weight:600;cursor:pointer}
+button:active{transform:scale(.95)}button:disabled{opacity:.4}
+.pb{height:10px;background:#ffffff44;width:100%;border-radius:9px;overflow:hidden}.pb i{display:block;height:100%;width:0;background:var(--y);transition:.4s}
+main{max-width:980px;margin:auto;padding:14px}
+.card{background:#fff;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 4px 14px #7b2cbf22}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.lc{text-align:center;border-top:6px solid var(--b)}.lc .ic{font-size:44px}
+h1,h2,h3{margin:.3em 0}.f{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.1;font-weight:700}
+.f b{border-bottom:2px solid currentColor;padding:0 4px}.f i{font-style:normal}
+svg{max-width:100%;height:auto}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.opt{display:block;padding:10px;margin:6px 0;border:2px solid #ddd;border-radius:12px;cursor:pointer}.opt:has(input:checked){background:#bfeaff}
+.opt.ok{background:#d8f5d0}.opt.no{background:#ffd6d6}
+select,input[type=number]{font:inherit;padding:8px;border-radius:10px;border:2px solid var(--b);min-height:44px}
+.hero{text-align:center}.hero h1{font-size:clamp(44px,11vw,80px);color:var(--p)}
+@keyframes bob{50%{transform:translateY(-10px)}}.bob{animation:bob 2s infinite;display:inline-block}
+.seg{cursor:pointer}.dots span{display:inline-block;width:32px;height:32px;line-height:28px;text-align:center;border-radius:50%;border:2px solid var(--p);margin:2px;cursor:pointer;font-size:14px}
+.dots .a{background:var(--p);color:#fff}.dots .c{outline:3px solid var(--y)}
+</style></head><body>
+<header><b>🍕 เศษส่วน ป.4</b><button onclick="go('home')">🏠 หน้าหลัก</button><button onclick="go('home')">📚 บทเรียนทั้งหมด</button><button onclick="go('pracList')">✏️ ฝึกทักษะ</button><button onclick="go('quiz')">📝 แบบทดสอบ</button><button onclick="go('sum')">⭐ สรุป</button><div class="pb"><i id="pg"></i></div></header>
+<main id="app"></main>
+<script>
+const COL={pizza:'#FFC93C',cake:'#FF8FB1',choc:'#8B5E3C'},$=s=>document.querySelector(s),app=()=>$('#app');
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const gcd=(a,b)=>b?gcd(b,a%b):a,th=k=>['ศูนย์','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า','สิบ'][k];
+const rf=s=>String(s).replace(/(\d+)\/(\d+)/g,'<span class=f><b>$1</b><i>$2</i></span>');
+const fmt=(n,d)=>{const g=gcd(n,d);n/=g;d/=g;if(d==1)return''+n;return n>d?Math.floor(n/d)+' '+n%d+'/'+d:n+'/'+d};
+const norm=s=>String(s==null?'':s).trim().replace(/\s+/g,' ');
+let P;try{P=JSON.parse(localStorage.getItem('frac4'))}catch(e){}P=P||{d:[],p:{},q:0};
+const save=()=>{try{localStorage.setItem('frac4',JSON.stringify(P))}catch(e){}};
+const upg=()=>{$('#pg').style.width=Math.min(100,(P.d.length+Object.keys(P.p).length+(P.q?1:0))/17*100)+'%'};
+/* ---------- drawing ---------- */
+function pie(n,fn,cl){let s='<svg viewBox="0 0 120 120" width=180>',r=56;for(let i=0;i<n;i++){const a=i*2*Math.PI/n-Math.PI/2,b=(i+1)*2*Math.PI/n-Math.PI/2;
+s+=`<path class="${cl?'seg':''}" data-i="${i}" d="M60 60L${60+r*Math.cos(a)} ${60+r*Math.sin(a)}A${r} ${r} 0 0 1 ${60+r*Math.cos(b)} ${60+r*Math.sin(b)}Z" fill="${fn(i)||'#fff'}" stroke="#7B2CBF" stroke-width="2"/>`}return s+'</svg>'}
+function bar(n,fn,cl,w=300){let s=`<svg viewBox="0 0 ${w+4} 50" width=${w}>`,u=w/n;for(let i=0;i<n;i++)s+=`<rect class="${cl?'seg':''}" data-i="${i}" x="${2+i*u}" y="3" width="${u}" height="44" rx="4" fill="${fn(i)||'#fff'}" stroke="#7B2CBF" stroke-width="2"/>`;return s+'</svg>'}
+const shape=(t,n,fn,cl)=>t=='pizza'?pie(n,fn,cl):bar(n,fn,cl);
+const units=(t,d,fn)=>Array.from({length:Math.max(1,Math.ceil(t/d))},(_,u)=>bar(d,i=>{const g=u*d+i;return g<t?fn(g):null},0,220)).join('<br>');
+/* ---------- question generators ---------- */
+const op=(a,c)=>{a=String(a);let r=[];c.forEach(x=>{x=String(x);if(x!=a&&!r.includes(x))r.push(x)});while(r.length<3){const x=fmt(rnd(1,25),rnd(2,9));if(x!=a&&!r.includes(x))r.push(x)}return sh([a,...r.slice(0,3)])};
+const G={};
+G[1]=()=>{const n=rnd(3,8),k=rnd(1,n-1),f=rnd(0,1)?pie:bar,a=k+'/'+n;return{q:'ระบายสีดังภาพ เศษส่วนที่ระบายสีคือข้อใด<br>'+f(n,i=>i<k&&COL.cake),a,o:op(a,[(n-k)+'/'+n,n+'/'+k,(k+1)+'/'+n,k+'/'+(n+1)]),e:`รูปแบ่งเป็น ${n} ส่วนเท่า ๆ กัน (ตัวส่วน) ระบายสี ${k} ส่วน (ตัวเศษ) จึงเป็น ${a}`}};
+G[2]=()=>{const w=rnd(0,1),mk=p=>{const d=rnd(3,9);return p?rnd(1,d-1)+'/'+d:rnd(d,d+5)+'/'+d};const a=mk(w),r=[];while(r.length<3){const x=mk(!w);if(!r.includes(x))r.push(x)}
+return{q:`ข้อใดเป็น<b>${w?'เศษส่วนแท้':'เศษเกิน'}</b>`,a,o:sh([a,...r]),e:w?`${a} ตัวเศษน้อยกว่าตัวส่วน เป็นเศษส่วนแท้ (ค่าน้อยกว่า 1)`:`${a} ตัวเศษมากกว่าหรือเท่ากับตัวส่วน เป็นเศษเกิน (ค่าตั้งแต่ 1 ขึ้นไป)`}};
+G[3]=()=>{const d=rnd(2,8),w=rnd(1,4),r=rnd(1,d-1),n=w*d+r;if(rnd(0,1)){const a=`${w} ${r}/${d}`;return{q:`เปลี่ยน ${n}/${d} เป็นจำนวนคละ`,a,o:op(a,[`${w+1} ${r}/${d}`,`${r} ${w}/${d}`,`${w+2} ${r}/${d}`,`${w} ${Math.min(r+1,d-1)==r?r-1||2:r+1}/${d}`]),e:`${n} ÷ ${d} = ${w} เศษ ${r} ได้จำนวนเต็ม ${w} เศษส่วน ${r}/${d} จึงเป็น ${a}`}}
+const a=`${n}/${d}`;return{q:`เปลี่ยน ${w} ${r}/${d} เป็นเศษเกิน`,a,o:op(a,[`${w+r}/${d}`,`${n+1}/${d}`,`${n-1}/${d}`,`${w*r+d}/${d}`]),e:`(${w}×${d})+${r} = ${n} ตัวส่วนคงเดิม ได้ ${a}`}};
+G[4]=f=>{const d=rnd(3,9),k=rnd(1,d-1),m=rnd(2,4),a=''+k*m;return{q:`${k}/${d} = ☐/${d*m}`,a,o:f?0:op(a,[k*m+1,k*m-1,k*m+2,k*m+3]).map(String),e:`${d*m} = ${d}×${m} ต้องคูณตัวเศษด้วย ${m} เหมือนกัน ${k}×${m} = ${a}`}};
+G[5]=()=>{const m=rnd(0,2);let a,b,c,d;if(m==0){b=d=rnd(3,9);a=rnd(1,b);c=rnd(1,d)}else if(m==1){a=c=rnd(1,3);b=rnd(a+1,9);d=rnd(a+1,9)}else{b=rnd(2,5);d=b*rnd(2,3);a=rnd(1,b);c=rnd(1,d)}
+const x=a*d,y=c*b,s=x>y?'>':x<y?'<':'=';return{q:`${a}/${b} ☐ ${c}/${d}<br>${bar(b,i=>i<a&&COL.pizza,0,200)}<br>${bar(d,i=>i<c&&COL.cake,0,200)}`,a:s,o:sh(['>','<','=','เปรียบเทียบไม่ได้']),
+e:m==0?`ตัวส่วนเท่ากัน เทียบตัวเศษ ${a} กับ ${c}`:m==1?`ตัวเศษเท่ากัน ตัวส่วนน้อยกว่ามีค่ามากกว่า`:`${a}/${b} = ${a*d/b}/${d} แล้วเทียบตัวเศษ ${a*d/b} กับ ${c}`}};
+G[6]=()=>{const d=rnd(3,9),m=rnd(0,1),w1=m?rnd(1,3):0,w2=m?rnd(1,3):0,a=rnd(1,d-1),b=rnd(1,d-1),n=(w1+w2)*d+a+b,ans=fmt(n,d);
+return{q:`${w1?w1+' ':''}${a}/${d} + ${w2?w2+' ':''}${b}/${d} = ?`,a:ans,o:op(ans,[n+1,n-1,n+2].map(x=>fmt(x,d))),e:`ตัวส่วนเท่ากัน บวกตัวเศษ ${a}+${b}=${a+b}${m?` และบวกจำนวนเต็ม ${w1}+${w2}=${w1+w2}`:''} คงตัวส่วน ${d} ทำให้เป็นรูปอย่างง่าย ตอบ ${ans}`}};
+G[7]=()=>{const d=rnd(4,9),m=rnd(0,2);let w1=0,w2=0,n1,n2;if(m==0){n1=rnd(2,d-1);n2=rnd(1,n1-1)}else{w1=rnd(2,4);w2=rnd(1,w1-1);if(m==1){n1=rnd(1,d-1);n2=rnd(1,n1)}else{n1=rnd(1,d-2);n2=rnd(n1+1,d-1)}}
+const t=(w1-w2)*d+n1-n2,ans=fmt(t,d);return{q:`${w1?w1+' ':''}${n1}/${d} − ${w2?w2+' ':''}${n2}/${d} = ?`,a:ans,o:op(ans,[t+1,t+2,t>1?t-1:t+3].map(x=>fmt(x,d))),
+e:m==2?`${n1}/${d} น้อยกว่า ${n2}/${d} จึงยืม 1 จาก ${w1} เป็น ${d}/${d}: ${w1} ${n1}/${d} = ${w1-1} ${n1+d}/${d} แล้วลบ ตอบ ${ans}`:`ลบตัวเศษ ${n1}-${n2}=${n1-n2}${m?` ลบจำนวนเต็ม ${w1}-${w2}=${w1-w2}`:''} คงตัวส่วน ${d} ตอบ ${ans}`}};
+G[8]=()=>{const t=rnd(0,3),d=rnd(4,9);let s,g,h,c,n,u;const a=rnd(2,d-1),b=rnd(1,a-1);
+if(t==0){const x=rnd(1,d-1),y=rnd(1,d-1);n=x+y;u='ถาด';s=`ส้มกินพิซซ่า ${x}/${d} ถาด น้องกิน ${y}/${d} ถาด ทั้งสองคนกินพิซซ่ารวมกี่ถาด`;g=`ส้มกิน ${x}/${d} ถาด น้องกิน ${y}/${d} ถาด`;h='รวมกัน ใช้การบวก';c=`${x}/${d} + ${y}/${d} = ${n}/${d}`}
+else if(t==1){n=a-b;u='ก้อน';s=`แม่มีเค้ก ${a}/${d} ก้อน รับประทานไป ${b}/${d} ก้อน แม่เหลือเค้กเท่าใด`;g=`มีเค้ก ${a}/${d} ก้อน กินไป ${b}/${d} ก้อน`;h='เหลือ ใช้การลบ';c=`${a}/${d} − ${b}/${d} = ${n}/${d}`}
+else if(t==2){const w=rnd(2,3),n1=rnd(1,d-1),n2=rnd(1,d-1);n=(w-1)*d+n1-n2;u='เมตร';s=`มีริบบิ้นยาว ${w} ${n1}/${d} เมตร ใช้ไป 1 ${n2}/${d} เมตร เหลือริบบิ้นกี่เมตร`;g=`ยาว ${w} ${n1}/${d} เมตร ใช้ไป 1 ${n2}/${d} เมตร`;h='เหลือ ใช้การลบจำนวนคละ';c=`${w} ${n1}/${d} − 1 ${n2}/${d} = ${fmt(n,d)}`}
+else{const x=rnd(1,d-1),y=rnd(1,d-1),z=rnd(1,x+y-1);n=x+y-z;u='กิโลกรัม';s=`ซื้อมะม่วง ${x}/${d} กิโลกรัม ซื้อเพิ่มอีก ${y}/${d} กิโลกรัม แล้วแบ่งให้เพื่อน ${z}/${d} กิโลกรัม เหลือมะม่วงกี่กิโลกรัม`;g=`ซื้อ ${x}/${d} เพิ่ม ${y}/${d} แบ่งให้ ${z}/${d} กิโลกรัม`;h='ต้องคิด 2 ขั้น: บวกก่อน แล้วลบ';c=`${x}/${d} + ${y}/${d} = ${x+y}/${d}; ${x+y}/${d} − ${z}/${d} = ${n}/${d}`}
+const ans=fmt(n,d);return{q:s+` (ตอบเป็น ${u})`,a:ans,o:op(ans,[n+1,n+2,n>1?n-1:n+3].map(x=>fmt(x,d))),e:`<b>โจทย์กำหนด:</b> ${g}<br><b>ถาม:</b> ผลลัพธ์เป็น${u}<br><b>วิธีคิด:</b> ${h}<br><b>คำนวณ:</b> ${c} = ${ans}<br><b>ตอบ</b> ${ans} ${u}`}};
+/* ---------- interactives ---------- */
+function quick(el,g){let q=g();const R=()=>{el.innerHTML=`<p>${rf(q.q)}</p>`+q.o.map(o=>`<button data-o="${o}" style="margin:4px">${rf(o)}</button>`).join('')+'<div id=fb></div>';
+el.querySelectorAll('button[data-o]').forEach(b=>b.onclick=()=>{el.querySelector('#fb').innerHTML=`<p><b>${b.dataset.o==q.a?'✅ เก่งมาก!':'❌ ยังไม่ถูก ดูเฉลยนะ'}</b></p><p>${rf(q.e)}</p><button id=nx>ข้อต่อไป ➡</button>`;el.querySelector('#nx').onclick=()=>{q=g();R()}})};R()}
+function act1(el){let t='pizza',n=4,S=new Set;const R=()=>{const k=S.size;el.innerHTML=`<div class=row>${[['pizza','🍕 พิซซ่า'],['cake','🍰 เค้ก'],['choc','🍫 ช็อกโกแลต']].map(([a,b])=>`<button style="${a==t?'outline:3px solid var(--p)':''}" onclick="A1('${a}')">${b}</button>`).join('')} แบ่งเป็น <select onchange="A1(0,+this.value)">${[2,3,4,5,6,7,8,9,10].map(x=>`<option ${x==n?'selected':''}>${x}</option>`).join('')}</select> ส่วนเท่า ๆ กัน</div>${shape(t,n,i=>S.has(i)&&COL[t],1)}<p>👆 แตะส่วนที่ต้องการระบายสี</p><h2>${rf(k+'/'+n)} อ่านว่า เศษ${th(k)}ส่วน${th(n)}</h2><p>ตัวเศษ = ${k} (ส่วนที่ระบายสี) &nbsp; ตัวส่วน = ${n} (จำนวนส่วนเท่า ๆ กันทั้งหมด)</p>`;
+el.querySelectorAll('.seg').forEach(s=>s.onclick=()=>{const i=+s.dataset.i;S.has(i)?S.delete(i):S.add(i);R()})};window.A1=(a,m)=>{if(a)t=a;if(m){n=m;S.clear()}R()};R()}
+function act3(el){let n=13,d=5;const R=()=>{const w=Math.floor(n/d),r=n%d,mx=r?(w?rf(w+' '+r+'/'+d):rf(r+'/'+d)):w;el.innerHTML=`<div class=row>ตัวเศษ <input type=range min=1 max=20 value=${n} oninput="A3(+this.value,0)"> <b>${n}</b> &nbsp; ตัวส่วน <input type=range min=2 max=8 value=${d} oninput="A3(0,+this.value)"> <b>${d}</b></div>${units(n,d,()=>COL.cake)}<h3>${rf(n+'/'+d)} = ${mx}</h3><p>${n} ÷ ${d} = ${w} เศษ ${r} → จำนวนเต็ม ${w} เศษส่วน ${r?rf(r+'/'+d):'ไม่มี'}</p><p>เปลี่ยนกลับ: ${w}×${d}+${r} = ${n} ตัวส่วนคงเดิม ได้ ${rf(n+'/'+d)}</p>`};
+window.A3=(a,b)=>{if(a)n=a;if(b)d=b;R()};R()}
+function act4(el){el.innerHTML='<div id=e1></div><hr><h3>🎯 แตะจับคู่เศษส่วนที่เท่ากัน</h3><div id=e2></div>';const e=el.querySelector('#e1'),pr=[[1,2],[2,3],[3,4],[2,5]];let i=0,m=2;
+const R=()=>{const[k,n]=pr[i];e.innerHTML=`<div class=row>${pr.map((p,j)=>`<button style="${j==i?'outline:3px solid var(--p)':''}" onclick="A4(${j},0)">${rf(p[0]+'/'+p[1])}</button>`).join('')} คูณด้วย <input type=range min=1 max=4 value=${m} oninput="A4(-1,+this.value)"> <b>${m}</b></div>${bar(n,j=>j<k&&COL.pizza)}<br>${bar(n*m,j=>j<k*m&&COL.pizza)}<h3>${rf(k+'/'+n)} = ${rf(k*m+'/'+n*m)}</h3><p>คูณทั้งตัวเศษและตัวส่วนด้วย ${m} ค่าจึงเท่ากัน</p>`};window.A4=(j,v)=>{if(j>=0)i=j;if(v)m=v;R()};R();
+const L2=[[1,2],[2,3],[3,4],[1,4]],Rt=sh([[3,6],[4,6],[6,8],[2,8]]);let s=null,ok=new Set,msg='';const e2=el.querySelector('#e2');
+const R2=()=>{e2.innerHTML=`<div class=row>${L2.map((x,j)=>ok.has(j)?`<button disabled>✅ ${rf(x[0]+'/'+x[1])}</button>`:`<button style="background:${s==j?'var(--b)':'var(--y)'}" data-l="${j}">${rf(x[0]+'/'+x[1])}</button>`).join('')}</div><div class=row>${Rt.map((x,j)=>`<button style="background:var(--k)" data-r="${j}">${rf(x[0]+'/'+x[1])}</button>`).join('')}</div><p>${msg}</p>`;
+e2.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{s=+b.dataset.l;msg='เลือกคู่ในแถวสีชมพู';R2()});
+e2.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(s==null){msg='แตะแถวบนก่อน';return R2()}const a=L2[s],c=Rt[+b.dataset.r];if(a[0]*c[1]==a[1]*c[0]){ok.add(s);msg='✅ ถูก! เท่ากันจริง';if(ok.size==4)msg='🎉 จับคู่ครบแล้ว'}else msg=`❌ ${a[0]}/${a[1]} ≠ ${c[0]}/${c[1]} ลองคูณหรือหารตัวเศษและตัวส่วนด้วยจำนวนเดียวกันแล้วดูว่าได้ตัวไหน`;s=null;R2()})};R2()}
+function act5(el){el.innerHTML='<div id=cmp></div><hr><h3>🎯 แตะเรียงจากน้อยไปมาก</h3><div id=og></div>';const c=el.querySelector('#cmp');let a=[1,2],b=[1,3],msg='';
+const se=(v,k)=>`<select onchange="H(${k},0,+this.value)">${[1,2,3,4,5,6,7,8,9,10].filter(x=>x<=v[1]).map(x=>`<option ${x==v[0]?'selected':''}>${x}</option>`).join('')}</select> / <select onchange="H(${k},1,+this.value)">${[2,3,4,5,6,7,8,9,10].map(x=>`<option ${x==v[1]?'selected':''}>${x}</option>`).join('')}</select>`;
+const x=v=>20+260*v[0]/v[1],sym=()=>a[0]*b[1]>b[0]*a[1]?'>':a[0]*b[1]<b[0]*a[1]?'<':'=';
+const R=()=>{c.innerHTML=`<div class=row>${se(a,0)} <b>เทียบกับ</b> ${se(b,1)}</div>${bar(a[1],i=>i<a[0]&&COL.pizza,0,260)}<br>${bar(b[1],i=>i<b[0]&&COL.cake,0,260)}<svg viewBox="0 0 300 70" width=300><line x1=20 y1=35 x2=280 y2=35 stroke="#7B2CBF" stroke-width=3 /><text x=14 y=62>0</text><text x=274 y=62>1</text><circle cx=${x(a)} cy=35 r=9 fill="${COL.pizza}" stroke="#7B2CBF"/><text x=${x(a)-4} y=20>A</text><circle cx=${x(b)} cy=35 r=9 fill="${COL.cake}" stroke="#7B2CBF"/><text x=${x(b)-4} y=58>B</text></svg><div class=row>${rf(a[0]+'/'+a[1])} เลือกเครื่องหมาย ${rf(b[0]+'/'+b[1])} ${['>','<','='].map(s=>`<button onclick="H2('${s}')">${s}</button>`).join('')}</div><p>${msg}</p>`};
+window.H=(k,j,v)=>{const t=k?b:a;t[j]=v;if(t[0]>t[1])t[0]=t[1];msg='';R()};window.H2=s=>{msg=s==sym()?`✅ ถูกต้อง! ${a[0]}/${a[1]} ${s} ${b[0]}/${b[1]} (A ${s=='>'?'อยู่ขวากว่า':s=='<'?'อยู่ซ้ายกว่า':'ตรงกับ'} B บนเส้นจำนวน)`:'❌ ยังไม่ถูก ดูแถบเศษส่วนและเส้นจำนวนอีกครั้ง';R()};R();
+const POOL=[[1,2],[1,3],[2,3],[1,4],[3,4],[1,6],[5,6],[2,5],[3,5],[1,8],[5,8],[7,8]],og=el.querySelector('#og');let it,got,m2;
+const newG=()=>{it=sh(POOL).slice(0,4);got=[];m2=''};const R3=()=>{const left=it.filter(z=>!got.includes(z));og.innerHTML=`<div class=row>${left.map(z=>`<button data-i="${it.indexOf(z)}" style="background:var(--b)">${rf(z[0]+'/'+z[1])}</button>`).join('')}</div><div class=row>เรียงแล้ว: ${got.map(z=>rf(z[0]+'/'+z[1])).join(' &lt; ')}</div><p>${left.length?m2:'🎉 เรียงถูกต้อง! <button id=rp>เล่นใหม่</button>'}</p>`;
+og.querySelectorAll('button[data-i]').forEach(bt=>bt.onclick=()=>{const z=it[+bt.dataset.i],mn=left.reduce((p,q)=>p[0]/p[1]<q[0]/q[1]?p:q);if(z===mn){got.push(z);m2=''}else m2='❌ ยังไม่ใช่ตัวที่น้อยที่สุด ลองเทียบด้วยแถบเศษส่วน';R3()});const rp=og.querySelector('#rp');if(rp)rp.onclick=()=>{newG();R3()}};newG();R3()}
+const act67=op=>el=>{let d=7,a=op?5:2,b=op?2:3;const R=()=>{const mx=op?d:d-1,sel=(k,v,lo,hi)=>`<select onchange="H('${k}',+this.value)">${Array.from({length:hi-lo+1},(_,i)=>lo+i).map(x=>`<option ${x==v?'selected':''}>${x}</option>`).join('')}</select>`;
+let h=`<div class=row>ตัวส่วน ${sel('d',d,3,9)} ตัวตั้ง ${sel('a',a,1,mx)} ${op?'ลบ':'บวก'} ${sel('b',b,1,op?a:d-1)}</div>`;
+if(op){const r=a-b;h+=`${rf(a+'/'+d)} − ${rf(b+'/'+d)}<br>${bar(d,i=>i<a?(i>=a-b?'#ff6b6b':COL.pizza):null)}<p>🔴 ส่วนสีแดงคือส่วนที่ถูกนำออก (${b} ส่วน)</p>ส่วนที่เหลือ:<br>${bar(d,i=>i<r&&COL.pizza)}<ol><li>ตัวส่วนเท่ากัน คือ ${d}</li><li>ลบตัวเศษ ${a} − ${b} = ${r}</li><li>คงตัวส่วน ${d} → ${rf(r+'/'+d)}</li><li>ทำให้อย่างง่าย → <b>${rf(fmt(r,d))}</b></li></ol>`}
+else{const s=a+b;h+=`${rf(a+'/'+d)} + ${rf(b+'/'+d)}<br>${bar(d,i=>i<a&&COL.pizza)}<br>${bar(d,i=>i<b&&COL.cake)}<p>รวมกัน:</p>${units(s,d,i=>i<a?COL.pizza:COL.cake)}<ol><li>ตัวส่วนเท่ากัน คือ ${d}</li><li>บวกตัวเศษ ${a} + ${b} = ${s}</li><li>คงตัวส่วน ${d} → ${rf(s+'/'+d)}</li><li>ทำให้อย่างง่าย/เป็นจำนวนคละ → <b>${rf(fmt(s,d))}</b></li></ol>`}
+el.innerHTML=h};window.H=(k,v)=>{if(k=='d'){d=v;a=Math.min(a,op?d:d-1);b=Math.min(b,op?a:d-1)}if(k=='a'){a=v;if(op)b=Math.min(b,a)}if(k=='b')b=v;R()};R()};
+/* ---------- lessons ---------- */
+const fx=(s)=>`<span class=f><b>${s.split('/')[0]}</b><i>${s.split('/')[1]}</i></span>`;
+const L=[
+{t:'ความหมาย การอ่านและการเขียนเศษส่วน',i:'🍕',a:act1,b:`<div class=card><h3>เศษส่วนคืออะไร?</h3><p>เศษส่วนคือจำนวนที่แสดง <b>ส่วนหนึ่งของสิ่งทั้งหมด</b> ที่แบ่งเป็น <b>ส่วนเท่า ๆ กัน</b></p><div class=row>${pie(4,i=>i<3&&COL.pizza)}<div>พิซซ่าแบ่ง 4 ส่วนเท่ากัน กิน 3 ส่วน<br>เขียนว่า <b>3/4</b><br>🔹 ตัวเศษ 3 = ส่วนที่สนใจ<br>🔹 ตัวส่วน 4 = จำนวนส่วนทั้งหมด</div></div></div><div class=card><h3>การอ่านเศษส่วน</h3><p>1/2 อ่านว่า เศษหนึ่งส่วนสอง<br>1/3 อ่านว่า เศษหนึ่งส่วนสาม<br>2/4 อ่านว่า เศษสองส่วนสี่<br>3/5 อ่านว่า เศษสามส่วนห้า</p><p>🍰 ต้องแบ่งเป็นส่วน<b>เท่า ๆ กัน</b> เท่านั้น จึงเรียกว่าเศษส่วน</p></div>`},
+{t:'เศษส่วนแท้และเศษเกิน',i:'🍰',a:el=>quick(el,G[2]),b:`<div class=card><h3>เศษส่วนแท้</h3><p>ตัวเศษ<b>น้อยกว่า</b>ตัวส่วน ค่าน้อยกว่า 1 เช่น 1/2, 2/3, 3/5</p>${bar(5,i=>i<3&&COL.cake,0,200)}<p>3/5 ยังไม่เต็ม 1 ชิ้น</p></div><div class=card><h3>เศษเกิน</h3><p>ตัวเศษ<b>มากกว่าหรือเท่ากับ</b>ตัวส่วน ค่าตั้งแต่ 1 ขึ้นไป เช่น 5/4, 7/5, 6/6</p>${units(7,5,()=>COL.cake)}<p>7/5 มากกว่า 1 ชิ้น (เต็ม 1 ชิ้น + อีก 2/5)</p></div>`},
+{t:'จำนวนคละ',i:'🍫',a:act3,b:`<div class=card><h3>จำนวนคละ = จำนวนเต็ม + เศษส่วนแท้</h3><p>2 3/5 หมายถึง 2 หน่วยเต็ม กับอีก 3/5 หน่วย</p>${units(13,5,()=>COL.choc)}</div><div class=card><h3>เศษเกิน → จำนวนคละ</h3><p>13/5 : 13 ÷ 5 = 2 เศษ 3 ดังนั้น 13/5 = 2 3/5</p><h3>จำนวนคละ → เศษเกิน</h3><p>2 3/5 = (2 × 5 + 3)/5 = 13/5</p></div>`},
+{t:'เศษส่วนที่เท่ากัน',i:'🟰',a:act4,b:`<div class=card><h3>ตัวเลขต่างกัน แต่ปริมาณเท่ากัน</h3><p>1/2 = 2/4 = 3/6 = 4/8</p>${bar(2,i=>i<1&&COL.pizza,0,240)}<br>${bar(4,i=>i<2&&COL.pizza,0,240)}<br>${bar(8,i=>i<4&&COL.pizza,0,240)}</div><div class=card><p>✖️ <b>คูณ</b>ทั้งตัวเศษและตัวส่วนด้วยจำนวนเดียวกัน : 2/3 = (2×2)/(3×2) = 4/6</p><p>➗ <b>หาร</b>ทั้งตัวเศษและตัวส่วนด้วยจำนวนเดียวกัน (ไม่ใช่ศูนย์) : 6/8 = (6÷2)/(8÷2) = 3/4</p></div>`},
+{t:'การเปรียบเทียบและเรียงลำดับเศษส่วน',i:'⚖️',a:act5,b:`<div class=card><h3>เครื่องหมาย</h3><p>&gt; มากกว่า &nbsp; &lt; น้อยกว่า &nbsp; = เท่ากับ</p></div><div class=card><p>1️⃣ <b>ตัวส่วนเท่ากัน</b> เทียบตัวเศษ ตัวเศษมากกว่าจะมากกว่า : 3/8 &lt; 5/8</p><p>2️⃣ <b>ตัวเศษเท่ากัน</b> ตัวส่วนน้อยกว่าจะมากกว่า : 1/3 &gt; 1/5</p><p>3️⃣ <b>ตัวส่วนต่างกัน</b> ใช้ภาพ หรือทำเป็นเศษส่วนที่เท่ากันให้ตัวส่วนเท่ากันก่อน : 1/2 กับ 3/6 → 3/6 = 1/2</p><p>📈 เรียงลำดับ: น้อยไปมาก (ซ้าย→ขวาบนเส้นจำนวน) หรือ มากไปน้อย</p></div>`},
+{t:'การบวกเศษส่วน',i:'➕',a:act67(0),b:`<div class=card><h3>ตัวส่วนเท่ากัน: บวกตัวเศษ คงตัวส่วน</h3><p>2/7 + 3/7 = 5/7</p>${bar(7,i=>i<5?(i<2?COL.pizza:COL.cake):null,0,240)}<ol><li>ตรวจตัวส่วน</li><li>นำตัวเศษมาบวกกัน</li><li>คงตัวส่วนเดิม</li><li>ทำให้อยู่ในรูปอย่างง่าย</li></ol></div><div class=card><p>ผลบวกเป็นเศษเกิน : 4/5 + 3/5 = 7/5 = 1 2/5</p><p>จำนวนคละ : 1 2/5 + 2 1/5 = 3 3/5</p>${units(18,5,i=>i<7?COL.pizza:COL.cake)}</div>`},
+{t:'การลบเศษส่วน',i:'➖',a:act67(1),b:`<div class=card><h3>ตัวส่วนเท่ากัน: ลบตัวเศษ คงตัวส่วน</h3><p>6/9 − 2/9 = 4/9</p>${bar(9,i=>i<6?(i>=4?'#ff6b6b':COL.cake):null,0,260)}<p>🔴 ส่วนที่ถูกนำออก</p><p>จำนวนคละ : 3 4/5 − 1 2/5 = 2 2/5</p></div><div class=card><h3>การยืมจากจำนวนเต็ม</h3><p>3 1/5 − 1 3/5 : 1/5 น้อยกว่า 3/5 จึงยืม 1 จาก 3 มาเปลี่ยนเป็น 5/5</p><p>3 1/5 = 2 6/5 (เพราะ 1 + 1/5 = 5/5 + 1/5 = 6/5)</p><p>2 6/5 − 1 3/5 = (2−1) และ (6−3)/5 = 1 3/5</p></div>`},
+{t:'โจทย์ปัญหาเศษส่วน',i:'🧩',a:el=>quick(el,G[8]),b:`<div class=card><h3>ขั้นตอนแก้โจทย์</h3><ol><li>สถานการณ์ (อ่านโจทย์)</li><li>โจทย์กำหนด</li><li>โจทย์ถาม</li><li>วิธีคิด (บวก หรือ ลบ)</li><li>คำนวณ</li><li>ตอบ พร้อมหน่วย</li></ol></div><div class=card><p>แม่มีเค้ก 7/8 ก้อน รับประทานไป 3/8 ก้อน แม่เหลือเค้กเท่าใด</p><p><b>วิธีทำ</b> 7/8 − 3/8 = 4/8 = 1/2</p><p><b>ตอบ</b> แม่เหลือเค้ก 1/2 ก้อน</p>${bar(8,i=>i<7?(i>=4?'#ff6b6b':COL.cake):null,0,240)}</div>`}];
+/* ---------- views ---------- */
+const V={};
+function go(v,n){window.scrollTo(0,0);upg();V[v](app(),n)}
+V.home=m=>{m.innerHTML=`<div class="card hero"><div class=bob>${pie(8,i=>i<3&&COL.pizza)}</div> <div class=bob style="animation-delay:.6s;font-size:56px">🍰🍫🍓</div><h1>เศษส่วน</h1><h3>เรียนรู้เศษส่วนอย่างสนุก เข้าใจง่าย</h3><p>ระดับชั้นประถมศึกษาปีที่ 4</p></div><h2>📚 บทเรียนทั้งหมด</h2><div class=grid>${L.map((l,i)=>`<div class="card lc"><div class=ic>${l.i}</div><h3>บทที่ ${i+1}</h3><p>${l.t}</p>${P.d.includes(i+1)?'✅ เรียนแล้ว<br>':''}<button onclick="go('lesson',${i+1})">เข้าสู่บทเรียน</button></div>`).join('')}</div><div class=row><button onclick="go('pracList')">✏️ กิจกรรมฝึกทักษะ</button><button onclick="go('quiz')">📝 แบบทดสอบ</button><button onclick="go('sum')">⭐ สรุปความรู้</button><button onclick="resetP()" style="background:#ddd">♻️ รีเซ็ตความคืบหน้า</button></div>`};
+function resetP(){if(!confirm('ล้างความคืบหน้าทั้งหมด?'))return;P={d:[],p:{},q:0};save();go('home')}
+V.lesson=(m,n)=>{const l=L[n-1];m.innerHTML=`<h1>${l.i} บทที่ ${n} ${l.t}</h1>${rf(l.b)}<div class=card><h3>🎮 ลองเล่นดู</h3><div id=act></div></div><div class=row><button onclick="fin(${n},this)">✓ เรียนจบบทนี้</button><button onclick="go('prac',${n})">✏️ ไปทำแบบฝึกหัด</button></div><div class=row>${n>1?`<button onclick="go('lesson',${n-1})">◀ บทก่อนหน้า</button>`:''}<button onclick="go('home')">🏠 หน้าหลัก</button>${n<8?`<button onclick="go('lesson',${n+1})">บทถัดไป ▶</button>`:''}</div>`;l.a($('#act'))};
+function fin(n,b){if(!P.d.includes(n))P.d.push(n);save();upg();b.textContent='✔ บันทึกแล้ว'}
+V.pracList=m=>{m.innerHTML=`<h1>✏️ กิจกรรมฝึกทักษะ</h1><div class=grid>${L.map((l,i)=>`<div class="card lc"><div class=ic>${l.i}</div><p>บทที่ ${i+1} ${l.t}</p>${P.p[i+1]!=null?`คะแนนสูงสุด ${P.p[i+1]}/5<br>`:''}<button onclick="go('prac',${i+1})">ทำแบบฝึกหัด</button></div>`).join('')}</div>`};
+let Q=[],A=[],inq=0,qi=0,qd=0;
+function qh(q,i,chk){const v=A[i],ok=norm(v)==norm(q.a);let h=`<div class=card><p><b>${i+1}.</b> ${rf(q.q)}</p>`;
+if(q.o)h+=q.o.map(o=>`<label class="opt ${chk?(o==q.a?'ok':o==v?'no':''):''}"><input type=radio name=q${i} value="${o}" ${o==v?'checked':''} ${chk?'disabled':''} onchange="A[${i}]=this.value;if(inq)qr()"> ${rf(o)}</label>`).join('');
+else h+=`<input type=number value="${v||''}" ${chk?'disabled':''} oninput="A[${i}]=this.value">`;
+if(chk)h+=`<p>${ok?'✅ ถูกต้อง':'❌ เฉลย: '+rf(q.a)}</p><p>💡 ${rf(q.e)}</p>`;return h+'</div>'}
+V.prac=(m,n)=>{let qs=[],seen=new Set,t=0;while(qs.length<5&&t++<80){const q=G[n](qs.length%2);if(!seen.has(q.q)){seen.add(q.q);qs.push(q)}}Q=qs;A=[];inq=0;pr(n,0)};
+function pr(n,chk){let h=`<h1>✏️ บทที่ ${n} ${L[n-1].t}</h1>`;if(chk){const s=Q.filter((q,i)=>norm(A[i])==norm(q.a)).length;if(!(P.p[n]>=s))P.p[n]=s;save();upg();h+=`<div class="card hero"><h2>คะแนน ${s}/5 ${s==5?'🎉':'💪'}</h2></div>`}
+h+=Q.map((q,i)=>qh(q,i,chk)).join('')+`<div class=row>${chk?`<button onclick="go('prac',${n})">🔁 ทำซ้ำ</button>`:`<button onclick="pr(${n},1)">ตรวจคำตอบ</button>`}<button onclick="go('lesson',${n})">📖 กลับไปบทเรียน</button>${n<8?`<button onclick="go('prac',${n+1})">ฝึกบทถัดไป ▶</button>`:''}</div>`;app().innerHTML=h;window.scrollTo(0,0)}
+V.quiz=m=>{inq=0;if(!Q.length||!inq&&Q.length!=20){m.innerHTML=`<div class="card hero"><h1>📝 แบบทดสอบ</h1><p>20 ข้อ ปรนัย 4 ตัวเลือก ครอบคลุมทุกบท (สุ่มข้อและตัวเลือกใหม่ทุกครั้ง)</p>${P.q?`<p>คะแนนสูงสุด ${P.q}/20</p>`:''}<button onclick="qs()">เริ่มทำแบบทดสอบ</button></div>`;return}qr()};
+function qs(){const c=[0,2,2,3,2,3,3,3,2];let s=[],seen=new Set;for(let n=1;n<=8;n++){let k=0,t=0;while(k<c[n]&&t++<80){const q=G[n](0);if(!seen.has(q.q)){seen.add(q.q);s.push(q);k++}}}Q=sh(s);A=[];qi=0;qd=0;inq=1;qr()}
+function qr(){if(qd)return;const done=A.filter(x=>x!=null&&x!=='').length;app().innerHTML=`<div class=card><div class=dots>${Q.map((_,i)=>`<span class="${A[i]?'a':''} ${i==qi?'c':''}" onclick="qi=${i};qr()">${i+1}</span>`).join('')}</div><p>ตอบแล้ว ${done}/20</p></div>`+qh(Q[qi],qi,0)+`<div class=row><button ${qi?'':'disabled'} onclick="qi--;qr()">◀ ย้อนกลับ</button><button ${qi<19?'':'disabled'} onclick="qi++;qr()">ถัดไป ▶</button><button style="background:var(--k)" onclick="qsub()">ส่งคำตอบ${done<20?' ('+(20-done)+' ข้อยังไม่ตอบ)':''}</button></div>`}
+function qsub(){const s=Q.filter((q,i)=>norm(A[i])==norm(q.a)).length;if(s>(P.q||0))P.q=s;save();upg();qd=1;inq=0;window.scrollTo(0,0);app().innerHTML=`<div class="card hero"><h1>${s}/20</h1><h2>${s>=16?'ยอดเยี่ยม 🌟':s>=10?'ดีมาก 👍':'สู้ ๆ นะ 💪'}</h2><div class=row style="justify-content:center"><button onclick="Q=[];go('quiz')">🔁 ทำแบบทดสอบใหม่</button><button onclick="go('home')">🏠 หน้าหลัก</button></div></div><h2>เฉลยพร้อมวิธีคิด</h2>`+Q.map((q,i)=>qh(q,i,1)).join('')}
+V.sum=m=>{const c=(t,b,s)=>`<div class=card><h3>${t}</h3>${s||''}<p>${b}</p></div>`;m.innerHTML=`<h1>⭐ สรุปความรู้</h1><div class=grid>`+rf(
+c('ตัวเศษและตัวส่วน','ตัวเศษ = ส่วนที่สนใจ<br>ตัวส่วน = ส่วนเท่า ๆ กันทั้งหมด<br>ตัวอย่าง 3/4',pie(4,i=>i<3&&COL.pizza))+
+c('เศษส่วนแท้ / เศษเกิน','แท้: เศษ &lt; ส่วน (น้อยกว่า 1)<br>เกิน: เศษ ≥ ส่วน (ตั้งแต่ 1)',bar(5,i=>i<3&&COL.cake,0,200))+
+c('จำนวนคละ','13/5 = 2 3/5 (13÷5 = 2 เศษ 3)<br>2 3/5 = (2×5+3)/5 = 13/5',units(13,5,()=>COL.choc))+
+c('เศษส่วนที่เท่ากัน','คูณหรือหารทั้งเศษและส่วนด้วยจำนวนเดียวกัน<br>1/2 = 2/4 = 3/6',bar(2,i=>i<1&&COL.pizza,0,160)+'<br>'+bar(4,i=>i<2&&COL.pizza,0,160))+
+c('การเปรียบเทียบ','ส่วนเท่ากัน เทียบเศษ<br>เศษเท่ากัน ส่วนน้อยกว่าค่ามากกว่า<br>ส่วนต่างกัน ทำให้ส่วนเท่ากันก่อน')+
+c('การบวก','บวกตัวเศษ คงตัวส่วน<br>2/7 + 3/7 = 5/7<br>ถ้าเป็นเศษเกิน เปลี่ยนเป็นจำนวนคละ')+
+c('การลบ','ลบตัวเศษ คงตัวส่วน<br>6/9 − 2/9 = 4/9<br>เศษน้อยกว่า ให้ยืม 1 จากจำนวนเต็ม'))+`</div>`};
+upg();go('home');
+</script></body></html>
